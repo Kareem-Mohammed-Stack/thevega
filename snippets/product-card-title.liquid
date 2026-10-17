@@ -1,0 +1,79 @@
+{% doc %}
+  Product card display title: ensures "The " prefix and up to 7 meaningful words from the full Shopify title.
+
+  @param {string} title - Full product title (admin value is unchanged)
+{% enddoc %}
+
+{%- liquid
+  assign cleaned_title = title | strip
+  assign card_title_final = ''
+
+  if cleaned_title != blank
+    assign filler_csv = 'the,a,an,and,or,for,with,by,from,to,in,on,at,of,&,–,-,—'
+    assign filler_words = filler_csv | split: ','
+    assign raw_words = cleaned_title | split: ' '
+    assign raw_word_count = 0
+    for word in raw_words
+      if word != blank
+        assign raw_word_count = raw_word_count | plus: 1
+      endif
+    endfor
+
+    assign base_title = ''
+    if raw_word_count < 7
+      assign base_title = cleaned_title
+    else
+      assign important_count = 0
+      for word in raw_words
+        if word == blank
+          continue
+        endif
+        assign word_key = word | downcase | replace: '.', '' | replace: ',', '' | replace: ':', '' | replace: ';', '' | replace: '!', '' | replace: '?', ''
+        assign is_filler = false
+        for filler in filler_words
+          if word_key == filler
+            assign is_filler = true
+            break
+          endif
+        endfor
+        unless is_filler
+          if important_count < 7
+            if base_title == ''
+              assign base_title = word
+            else
+              assign base_title = base_title | append: ' ' | append: word
+            endif
+            assign important_count = important_count | plus: 1
+          endif
+        endunless
+        if important_count >= 7
+          break
+        endif
+      endfor
+
+      if base_title == ''
+        for word in raw_words limit: 7
+          if word == blank
+            continue
+          endif
+          if base_title == ''
+            assign base_title = word
+          else
+            assign base_title = base_title | append: ' ' | append: word
+          endif
+        endfor
+      endif
+    endif
+
+    assign base_title = base_title | strip
+    assign first_four = base_title | slice: 0, 4 | downcase
+    if first_four == 'the '
+      assign remaining_text = base_title | slice: 4, base_title.size
+      assign card_title_final = 'The ' | append: remaining_text
+    else
+      assign card_title_final = 'The ' | append: base_title
+    endif
+  endif
+-%}
+{{ card_title_final | escape }}
+

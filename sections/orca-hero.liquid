@@ -1,0 +1,295 @@
+{{ 'orca-hero.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign hero_image = section.settings.image
+  assign hero_image_mobile = section.settings.image_mobile
+  if hero_image == blank
+    assign hero_image_fallback = 'orca-hero-scene.png'
+  endif
+  if hero_image_mobile == blank
+    assign hero_image_mobile_fallback = 'orca-hero-mobile.jpg'
+  endif
+  assign hero_alt = section.settings.image_alt | default: section.settings.heading | default: shop.name | escape
+-%}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} {
+    --orca-hero-surface: {{ section.settings.surface_color | default: '#f7f2ec' }};
+  }
+
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+<section class="orca-hero section-{{ section.id }}-padding" aria-labelledby="OrcaHeroHeading-{{ section.id }}">
+  <h1 id="OrcaHeroHeading-{{ section.id }}" class="visually-hidden">
+    {{ section.settings.heading | default: shop.name | escape }}
+  </h1>
+
+  <div class="orca-hero__shell">
+    <div class="orca-hero__intro">
+      <div class="orca-hero__brand">
+        {% render 'brand-logo', class: 'orca-hero__logo', mark: true %}
+      </div>
+
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="orca-hero__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+      {%- endif -%}
+
+      {%- if section.settings.heading != blank -%}
+        <p class="orca-hero__title" aria-hidden="true">
+          {{ section.settings.heading | escape }}
+        </p>
+      {%- endif -%}
+
+      {%- if section.settings.description != blank -%}
+        <p class="orca-hero__description">{{ section.settings.description | escape }}</p>
+      {%- endif -%}
+    </div>
+
+    <a
+      href="{{ section.settings.button_link_1 | default: routes.all_products_collection_url }}"
+      class="orca-hero__media"
+      aria-label="{{ section.settings.heading | default: 'Shop all' | escape }}"
+    >
+      <div class="orca-hero__media-frame orca-hero__media-frame--mobile">
+        {%- if hero_image_mobile != blank -%}
+          {{
+            hero_image_mobile
+            | image_url: width: 1200
+            | image_tag:
+              class: 'orca-hero__image orca-hero__image--mobile',
+              loading: 'eager',
+              fetchpriority: 'high',
+              widths: '375, 550, 750, 990',
+              sizes: '100vw',
+              alt: hero_alt
+          }}
+        {%- else -%}
+          <img
+            src="{{ hero_image_mobile_fallback | asset_url }}"
+            alt="{{ hero_alt }}"
+            class="orca-hero__image orca-hero__image--mobile"
+            width="1200"
+            height="1600"
+            loading="eager"
+            fetchpriority="high"
+          >
+        {%- endif -%}
+      </div>
+
+      <div class="orca-hero__media-frame orca-hero__media-frame--desktop">
+        {%- if hero_image != blank -%}
+          {{
+            hero_image
+            | image_url: width: 2200
+            | image_tag:
+              class: 'orca-hero__image orca-hero__image--desktop',
+              loading: 'eager',
+              fetchpriority: 'high',
+              widths: '750, 990, 1200, 1600, 2200',
+              sizes: '(min-width: 990px) 58vw, 0px',
+              alt: hero_alt
+          }}
+        {%- else -%}
+          <img
+            src="{{ hero_image_fallback | asset_url }}"
+            alt="{{ hero_alt }}"
+            class="orca-hero__image orca-hero__image--desktop"
+            width="2200"
+            height="1238"
+            loading="eager"
+            fetchpriority="high"
+          >
+        {%- endif -%}
+      </div>
+    </a>
+
+    <div class="orca-hero__footer">
+      {%- if section.settings.button_label_1 != blank or section.settings.button_label_2 != blank -%}
+        <div class="orca-hero__actions">
+          {%- if section.settings.button_label_1 != blank -%}
+            <a
+              href="{{ section.settings.button_link_1 | default: routes.all_products_collection_url }}"
+              class="orca-hero__button orca-hero__button--primary"
+            >
+              <span>{{ section.settings.button_label_1 | escape }}</span>
+              <svg class="orca-hero__button-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                <path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M3 8h9M8 4l4 4-4 4"/>
+              </svg>
+            </a>
+          {%- endif -%}
+
+          {%- if section.settings.button_label_2 != blank -%}
+            <a
+              href="{{ section.settings.button_link_2 | default: routes.root_url }}"
+              class="orca-hero__button orca-hero__button--secondary"
+            >
+              <span>{{ section.settings.button_label_2 | escape }}</span>
+              <svg class="orca-hero__button-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                <path fill="none" stroke="currentColor" stroke-width="1.4" d="M4.5 11.5 11.5 4.5M6 4.5h5v5"/>
+              </svg>
+            </a>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+
+      {%- if section.settings.show_trust_badges -%}
+        <ul class="orca-hero__trust" role="list">
+          {%- if section.settings.trust_label_1 != blank -%}
+            <li class="orca-hero__trust-item">
+              <span class="orca-hero__trust-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                  <path d="M12 3 4 7v6c0 5 3.4 8.8 8 9 4.6-.2 8-4 8-9V7l-8-4Z"/>
+                  <path d="m9.5 12.2 1.8 1.8 3.7-3.9"/>
+                </svg>
+              </span>
+              <span>{{ section.settings.trust_label_1 | escape }}</span>
+            </li>
+          {%- endif -%}
+          {%- if section.settings.trust_label_2 != blank -%}
+            <li class="orca-hero__trust-item">
+              <span class="orca-hero__trust-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                  <path d="M4 14a8 8 0 0 1 16 0v2.5a2.5 2.5 0 0 1-2.5 2.5H6.5A2.5 2.5 0 0 1 4 16.5V14Z"/>
+                  <path d="M8 18.5h8M12 14v4.5"/>
+                </svg>
+              </span>
+              <span>{{ section.settings.trust_label_2 | escape }}</span>
+            </li>
+          {%- endif -%}
+        </ul>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Orca hero",
+  "tag": "section",
+  "class": "section section-orca-hero",
+  "disabled_on": {
+    "groups": ["header", "footer", "custom.popup"]
+  },
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Desktop hero image"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_mobile",
+      "label": "Mobile hero image"
+    },
+    {
+      "type": "text",
+      "id": "image_alt",
+      "label": "Hero image alt text"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Orca / The Everyday Edit"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Great finds. Better everyday."
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description",
+      "default": "Thoughtful picks for home, beauty & tech."
+    },
+    {
+      "type": "text",
+      "id": "button_label_1",
+      "label": "Primary button label",
+      "default": "Shop all"
+    },
+    {
+      "type": "url",
+      "id": "button_link_1",
+      "label": "Primary button link"
+    },
+    {
+      "type": "text",
+      "id": "button_label_2",
+      "label": "Secondary button label",
+      "default": "Explore the edit"
+    },
+    {
+      "type": "url",
+      "id": "button_link_2",
+      "label": "Secondary button link"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_trust_badges",
+      "label": "Show trust badges",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "trust_label_1",
+      "label": "Trust badge 1",
+      "default": "Secure checkout"
+    },
+    {
+      "type": "text",
+      "id": "trust_label_2",
+      "label": "Trust badge 2",
+      "default": "Customer care"
+    },
+    {
+      "type": "color",
+      "id": "surface_color",
+      "label": "Background color",
+      "default": "#f7f2ec"
+    },
+    {
+      "type": "header",
+      "content": "Section padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "Orca hero"
+    }
+  ]
+}
+{% endschema %}

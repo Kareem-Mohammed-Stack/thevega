@@ -1,0 +1,72 @@
+{% comment %}
+  Primary desktop navigation: Home → Categories → All Products → Contact
+{% endcomment %}
+<nav class="header__inline-menu orca-primary-nav" aria-label="{{ 'sections.header.menu' | t }}">
+  <ul class="list-menu list-menu--inline" role="list">
+    <li>
+      <a
+        href="{{ routes.root_url }}"
+        class="header__menu-item list-menu__item link link--text focus-inset{% if request.page_type == 'index' %} orca-nav__link--active{% endif %}"
+        {% if request.page_type == 'index' %}
+          aria-current="page"
+        {% endif %}
+      >
+        <span>Home</span>
+      </a>
+    </li>
+    <li>
+      <orca-categories-menu>
+        <details class="orca-nav__categories mega-menu" id="OrcaCategoriesMenu">
+          <summary class="header__menu-item list-menu__item link link--text focus-inset" aria-haspopup="true">
+            <span class="orca-nav__categories-label">
+              {% render 'orca-icon', icon: 'categories', class: 'orca-nav__categories-icon' %}
+              Categories
+            </span>
+            {% render 'icon-caret' %}
+          </summary>
+          <div class="header__submenu global-settings-popup color-{{ section.settings.menu_color_scheme }} gradient motion-reduce">
+            <ul class="list-menu" role="list">
+              {%- for nav_collection in collections -%}
+                {%- unless nav_collection.handle == 'frontpage' -%}
+                  <li>
+                    <a
+                      href="{{ nav_collection.url }}"
+                      class="header__menu-item list-menu__item link link--text focus-inset{% if request.page_type == 'collection' and collection.handle == nav_collection.handle %} orca-nav__link--active{% endif %}"
+                      {% if request.page_type == 'collection' and collection.handle == nav_collection.handle %}
+                        aria-current="page"
+                      {% endif %}
+                    >
+                      {{ nav_collection.title | escape }}
+                    </a>
+                  </li>
+                {%- endunless -%}
+              {%- endfor -%}
+            </ul>
+          </div>
+        </details>
+      </orca-categories-menu>
+    </li>
+    <li>
+      <a
+        href="{{ routes.all_products_collection_url }}"
+        class="header__menu-item list-menu__item link link--text focus-inset{% if request.page_type == 'collection' and collection.handle == 'all' %} orca-nav__link--active{% endif %}"
+        {% if request.page_type == 'collection' and collection.handle == 'all' %}
+          aria-current="page"
+        {% endif %}
+      >
+        <span>All Products</span>
+      </a>
+    </li>
+    <li>
+      <a
+        href="/pages/contact"
+        class="header__menu-item list-menu__item link link--text focus-inset{% if request.page_type == 'page' and page.handle == 'contact' %} orca-nav__link--active{% endif %}"
+        {% if request.page_type == 'page' and page.handle == 'contact' %}
+          aria-current="page"
+        {% endif %}
+      >
+        <span>Contact</span>
+      </a>
+    </li>
+  </ul>
+</nav>

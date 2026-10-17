@@ -1,0 +1,497 @@
+{{ 'orca-collections.css' | asset_url | stylesheet_tag }}
+{{ 'component-slider.css' | asset_url | stylesheet_tag }}
+
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+
+  #shopify-section-{{ section.id }} {
+    --orca-cat-from: {{ section.settings.gradient_from | default: '#440518' }};
+    --orca-cat-mid: {{ section.settings.gradient_mid | default: '#6B3040' }};
+    --orca-cat-to: {{ section.settings.gradient_to | default: '#D2B6A0' }};
+    --orca-cat-pedestal: {{ section.settings.pedestal | default: '#070707' }};
+    --orca-cats-cols: {{ section.settings.columns_desktop }};
+    --orca-cats-cols-mobile: {{ section.settings.columns_mobile }};
+  }
+
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+{%- liquid
+  assign auto_generate = section.settings.auto_generate_categories
+  assign max_categories = section.settings.max_categories | default: 6
+  assign category_source = section.settings.category_source | default: 'brand'
+  assign columns_mobile_int = section.settings.columns_mobile | plus: 0
+  assign manual_cards = section.blocks.size
+  assign unique_auto = 0
+  assign used_categories = '||'
+
+  if auto_generate
+    for product in collections.all.products limit: 250
+      assign category_key = ''
+      if category_source == 'product'
+        assign category_key = product.handle
+      elsif category_source == 'product_type'
+        assign category_key = product.type | strip
+      elsif category_source == 'vendor'
+        assign category_key = product.vendor | strip
+      else
+        assign category_key = product.title | split: ' ' | first | strip
+      endif
+
+      if category_key != blank
+        assign category_needle = '||' | append: category_key | append: '||'
+        unless used_categories contains category_needle
+          assign used_categories = used_categories | append: category_key | append: '||'
+          assign unique_auto = unique_auto | plus: 1
+        endunless
+      endif
+    endfor
+  endif
+
+  if manual_cards > 0
+    assign auto_slots = max_categories | minus: manual_cards
+    if auto_slots < 0
+      assign auto_slots = 0
+    endif
+    if unique_auto > auto_slots
+      assign auto_cards = auto_slots
+    else
+      assign auto_cards = unique_auto
+    endif
+    assign total_cards = manual_cards | plus: auto_cards
+  elsif unique_auto > max_categories
+    assign total_cards = max_categories
+  else
+    assign total_cards = unique_auto
+  endif
+
+  assign show_mobile_slider = false
+  if section.settings.swipe_on_mobile and total_cards > columns_mobile_int
+    assign show_mobile_slider = true
+  endif
+
+  assign used_handles = ','
+  assign card_index = 0
+  assign used_categories = '||'
+-%}
+
+<div class="orca-cats color-{{ section.settings.color_scheme }} gradient">
+  <div class="page-width isolate section-{{ section.id }}-padding">
+    {%- if section.settings.title != blank -%}
+      <header class="orca-cats__header">
+        <h2 id="SectionHeading-{{ section.id }}" class="orca-cats__title {{ section.settings.heading_size }}">
+          {{ section.settings.title }}
+        </h2>
+      </header>
+    {%- endif -%}
+
+    <slider-component class="slider-mobile-gutter{% if show_mobile_slider %} orca-cats__slider{% endif %}">
+      <ul
+        class="orca-cats__grid{% if show_mobile_slider %} slider slider--mobile grid--peek{% endif %}"
+        id="Slider-{{ section.id }}"
+        role="list"
+      >
+        {%- for block in section.blocks -%}
+          {%- liquid
+            assign card_collection = nil
+            assign collection_setting = block.settings.collection
+            if collection_setting != blank
+              if collection_setting.handle != blank
+                assign card_collection = collection_setting
+              else
+                assign card_collection = collections[collection_setting]
+              endif
+            endif
+            if card_collection != blank and card_collection.handle != blank
+              assign used_handles = used_handles | append: card_collection.handle | append: ','
+            else
+              assign card_collection = nil
+              for collection in collections
+                assign needle = ',' | append: collection.handle | append: ','
+                if used_handles contains needle
+                elsif collection.handle == 'frontpage'
+                elsif collection.all_products_count < 1
+                else
+                  assign card_collection = collection
+                  assign used_handles = used_handles | append: collection.handle | append: ','
+                  break
+                endif
+              endfor
+            endif
+            assign card_index = card_index | plus: 1
+          -%}
+          <li
+            id="Slide-{{ section.id }}-{{ card_index }}"
+            class="orca-cats__item{% if show_mobile_slider %} slider__slide{% endif %}"
+            {{ block.shopify_attributes }}
+          >
+            {% render 'orca-collection-card',
+              card_collection: card_collection,
+              card_title: block.settings.title,
+              card_image: block.settings.image,
+              index: card_index
+            %}
+          </li>
+        {%- endfor -%}
+
+        {%- if auto_generate and card_index < max_categories -%}
+          {%- for product in collections.all.products limit: 250 -%}
+            {%- if card_index >= max_categories -%}
+              {%- break -%}
+            {%- endif -%}
+
+            {%- liquid
+              assign category_key = ''
+              assign category_label = ''
+              assign category_url = ''
+
+              if category_source == 'product'
+                assign category_key = product.handle
+                assign category_label = product.title | split: ' ' | first | strip
+                assign category_url = product.url
+              elsif category_source == 'product_type'
+                assign category_key = product.type | strip
+                assign category_label = category_key
+                if category_key != blank
+                  assign category_url = routes.all_products_collection_url | append: '?filter.p.product_type=' | append: category_key | url_param_escape
+                endif
+              elsif category_source == 'vendor'
+                assign category_key = product.vendor | strip
+                assign category_label = category_key
+                if category_key != blank
+                  assign category_url = routes.all_products_collection_url | append: '?filter.p.vendor=' | append: category_key | url_param_escape
+                endif
+              else
+                assign category_label = product.title | split: ' ' | first | strip
+                assign category_key = category_label
+                if category_key != blank
+                  assign category_url = routes.search_url | append: '?q=' | append: category_key | url_param_escape | append: '&type=product'
+                endif
+              endif
+            -%}
+
+            {%- if category_key != blank -%}
+              {%- liquid
+                assign category_needle = '||' | append: category_key | append: '||'
+              -%}
+              {%- unless used_categories contains category_needle -%}
+                {%- liquid
+                  assign category_count = 0
+                  assign category_product = nil
+
+                  if category_source == 'product'
+                    if product.featured_media != blank
+                      assign category_product = product
+                    endif
+                  else
+                    for catalog_product in collections.all.products limit: 250
+                      assign catalog_key = ''
+                      if category_source == 'product_type'
+                        assign catalog_key = catalog_product.type | strip
+                      elsif category_source == 'vendor'
+                        assign catalog_key = catalog_product.vendor | strip
+                      else
+                        assign catalog_key = catalog_product.title | split: ' ' | first | strip
+                      endif
+
+                      if catalog_key == category_key
+                        assign category_count = category_count | plus: 1
+                        if category_product == nil and catalog_product.featured_media != blank
+                          assign category_product = catalog_product
+                        endif
+                      endif
+                    endfor
+                  endif
+
+                  if category_product == nil and product.featured_media != blank
+                    assign category_product = product
+                  endif
+                -%}
+                {%- if category_product != blank -%}
+                  {%- liquid
+                    assign used_categories = used_categories | append: category_key | append: '||'
+                    assign card_index = card_index | plus: 1
+                  -%}
+                  <li
+                    id="Slide-{{ section.id }}-{{ card_index }}"
+                    class="orca-cats__item{% if show_mobile_slider %} slider__slide{% endif %}"
+                  >
+                    {% render 'orca-collection-card',
+                      card_title: category_label,
+                      card_url: category_url,
+                      card_count: category_count,
+                      card_product: category_product,
+                      index: card_index
+                    %}
+                  </li>
+                {%- endif -%}
+              {%- endunless -%}
+            {%- endif -%}
+          {%- endfor -%}
+        {%- endif -%}
+      </ul>
+
+      {%- if show_mobile_slider -%}
+        <div class="slider-buttons no-js-hidden medium-hide">
+          <button
+            type="button"
+            class="slider-button slider-button--prev"
+            name="previous"
+            aria-label="{{ 'general.slider.previous_slide' | t }}"
+          >
+            {% render 'icon-caret' %}
+          </button>
+          <button
+            type="button"
+            class="slider-button slider-button--next"
+            name="next"
+            aria-label="{{ 'general.slider.next_slide' | t }}"
+          >
+            {% render 'icon-caret' %}
+          </button>
+        </div>
+      {%- endif -%}
+    </slider-component>
+
+    {%- if section.settings.show_view_all -%}
+      <p class="orca-cats__all">
+        <a
+          href="{{ collections.all.url }}"
+          class="orca-cats__all-link"
+          id="ViewAllButton-{{ section.id }}"
+        >
+          {{- 'sections.collection_list.view_all' | t -}}
+          <span aria-hidden="true"> →</span>
+        </a>
+      </p>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "t:sections.collection-list.name",
+  "tag": "section",
+  "class": "section section-collection-list",
+  "max_blocks": 15,
+  "disabled_on": {
+    "groups": ["header", "footer", "custom.popup"]
+  },
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "title",
+      "default": "Collections",
+      "label": "t:sections.collection-list.settings.title.label"
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "options": [
+        {
+          "value": "h2",
+          "label": "t:sections.all.heading_size.options__1.label"
+        },
+        {
+          "value": "h1",
+          "label": "t:sections.all.heading_size.options__2.label"
+        },
+        {
+          "value": "h0",
+          "label": "t:sections.all.heading_size.options__3.label"
+        }
+      ],
+      "default": "h1",
+      "label": "t:sections.all.heading_size.label"
+    },
+    {
+      "type": "header",
+      "content": "Auto categories"
+    },
+    {
+      "type": "checkbox",
+      "id": "auto_generate_categories",
+      "label": "Build categories from catalog products",
+      "default": true,
+      "info": "Groups products by brand or type to fill category cards automatically."
+    },
+    {
+      "type": "select",
+      "id": "category_source",
+      "label": "Group products by",
+      "options": [
+        {
+          "value": "brand",
+          "label": "Brand name (from product title)"
+        },
+        {
+          "value": "product",
+          "label": "Individual products"
+        },
+        {
+          "value": "vendor",
+          "label": "Shopify vendor field"
+        },
+        {
+          "value": "product_type",
+          "label": "Product type"
+        }
+      ],
+      "default": "product_type"
+    },
+    {
+      "type": "range",
+      "id": "max_categories",
+      "min": 3,
+      "max": 12,
+      "step": 1,
+      "default": 5,
+      "label": "Maximum category cards"
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "min": 1,
+      "max": 6,
+      "step": 1,
+      "default": 5,
+      "label": "t:sections.collection-list.settings.columns_desktop.label"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:sections.all.colors.label",
+      "info": "t:sections.all.colors.has_cards_info",
+      "default": "background-1"
+    },
+    {
+      "type": "header",
+      "content": "Card colors"
+    },
+    {
+      "type": "color",
+      "id": "gradient_from",
+      "label": "Gradient start",
+      "default": "#440518"
+    },
+    {
+      "type": "color",
+      "id": "gradient_mid",
+      "label": "Gradient middle",
+      "default": "#6B3040"
+    },
+    {
+      "type": "color",
+      "id": "gradient_to",
+      "label": "Gradient end",
+      "default": "#D2B6A0"
+    },
+    {
+      "type": "color",
+      "id": "pedestal",
+      "label": "Pedestal",
+      "default": "#070707"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_view_all",
+      "default": true,
+      "label": "t:sections.collection-list.settings.show_view_all.label"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.collection-list.settings.header_mobile.content"
+    },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "options": [
+        {
+          "value": "1",
+          "label": "t:sections.collection-list.settings.columns_mobile.options__1.label"
+        },
+        {
+          "value": "2",
+          "label": "t:sections.collection-list.settings.columns_mobile.options__2.label"
+        }
+      ],
+      "default": "1",
+      "label": "t:sections.collection-list.settings.columns_mobile.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "swipe_on_mobile",
+      "default": true,
+      "label": "t:sections.collection-list.settings.swipe_on_mobile.label"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.all.padding.section_padding_heading"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.all.padding.padding_top",
+      "default": 56
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.all.padding.padding_bottom",
+      "default": 56
+    }
+  ],
+  "blocks": [
+    {
+      "type": "featured_collection",
+      "name": "t:sections.collection-list.blocks.featured_collection.name",
+      "settings": [
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "t:sections.collection-list.blocks.featured_collection.settings.collection.label"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Card title",
+          "info": "Optional. Overrides the collection name on the card."
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Card image",
+          "info": "Optional. Uses the collection image when empty."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.collection-list.presets.name",
+      "settings": {
+        "auto_generate_categories": true,
+        "swipe_on_mobile": true,
+        "max_categories": 5,
+        "category_source": "product_type"
+      }
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,27 @@
+{% doc %}
+Renders the Orca logo from theme assets.
+@param {string} [class] - Extra CSS classes for the image
+@param {string} [loading] - Image loading attribute
+@param {boolean} [mark] - Use the icon-only mark (no ORCA wordmark)
+@example
+{% render 'brand-logo', class: 'header__heading-logo', mark: true %}
+{% enddoc %}
+
+{%- liquid
+  assign logo_src = 'orca-logo.svg'
+  assign logo_width = 136
+  assign logo_height = 142
+  if mark
+    assign logo_src = 'orca-mark.svg'
+    assign logo_width = 110
+    assign logo_height = 100
+  endif
+-%}
+<img
+  src="{{ logo_src | asset_url }}"
+  alt="Orca"
+  class="{{ class | default: 'brand-logo' }}"
+  width="{{ logo_width }}"
+  height="{{ logo_height }}"
+  loading="{{ loading | default: 'eager' }}"
+>

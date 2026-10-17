@@ -1,0 +1,96 @@
+{% doc %}
+  Collection or category card — reference layout with stage visual and label below.
+
+  @param {object} [card_collection] - Collection to render
+  @param {string} [card_title] - Optional title override
+  @param {string} [card_url] - Link when not using a collection
+  @param {number} [card_count] - Product count when not using a collection
+  @param {object} [card_product] - Featured product for image when not using a collection
+  @param {object} [card_image] - Optional custom image override
+  @param {number} [index] - Card index for staggered decoration
+{% enddoc %}
+
+{%- liquid
+  assign media_product = card_product
+  assign media = nil
+
+  if card_image != blank
+    assign media = card_image
+  elsif card_collection != blank
+    if card_collection.image != blank
+      assign media = card_collection.image
+    elsif card_collection.featured_image != blank
+      assign media = card_collection.featured_image
+    endif
+
+    if media == blank
+      for product in card_collection.products limit: 50
+        if product.featured_image != blank
+          assign media = product.featured_image
+          assign media_product = product
+          break
+        elsif product.featured_media != blank
+          assign media = product.featured_media.preview_image
+          assign media_product = product
+          break
+        endif
+      endfor
+    endif
+  elsif card_product != blank
+    if card_product.featured_image != blank
+      assign media = card_product.featured_image
+    elsif card_product.featured_media != blank
+      assign media = card_product.featured_media.preview_image
+    endif
+  endif
+
+  if card_title != blank
+    assign title = card_title
+  elsif card_collection.title != blank
+    assign title = card_collection.title
+  else
+    assign title = 'onboarding.collection_title' | t
+  endif
+
+  assign link_url = card_url
+  if link_url == blank and card_collection != blank
+    assign link_url = card_collection.url
+  endif
+-%}
+
+<div class="orca-cat-card-wrap">
+  {%- if link_url != blank -%}
+    <a href="{{ link_url }}" class="orca-cat-card">
+  {%- else -%}
+    <div class="orca-cat-card orca-cat-card--placeholder" role="link" aria-disabled="true">
+  {%- endif -%}
+    <span class="orca-cat-card__frame" aria-hidden="true"></span>
+    <span class="orca-cat-card__arch" aria-hidden="true"></span>
+    <span class="orca-cat-card__panels" aria-hidden="true"></span>
+    <span class="orca-cat-card__stage">
+      {%- if media != blank -%}
+        <span class="orca-cat-card__product">
+          {{
+            media
+            | image_url: width: 900
+            | image_tag:
+              class: 'orca-cat-card__image',
+              widths: '400, 600, 900',
+              sizes: '(min-width: 990px) 18vw, (min-width: 750px) 28vw, 72vw',
+              loading: 'lazy',
+              alt: title
+          }}
+        </span>
+      {%- else -%}
+        <span class="orca-cat-card__product orca-cat-card__product--empty" aria-hidden="true"></span>
+      {%- endif -%}
+      <span class="orca-cat-card__pedestal" aria-hidden="true"></span>
+      <span class="orca-cat-card__ring" aria-hidden="true"></span>
+    </span>
+  {%- if link_url != blank -%}
+    </a>
+  {%- else -%}
+    </div>
+  {%- endif -%}
+  <p class="orca-cat-card__label">{{ title | escape }}</p>
+</div>

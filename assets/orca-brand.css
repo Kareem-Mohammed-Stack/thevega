@@ -1,0 +1,102 @@
+:root {
+  --orca-primary: #440518;
+  --orca-secondary: #070707;
+  --orca-third: #d2b6a0;
+  --orca-third-light: #ede4da;
+  --orca-cat-from: var(--orca-primary);
+  --orca-cat-mid: #6b3040;
+  --orca-cat-to: var(--orca-third);
+  --orca-cat-pedestal: var(--orca-secondary);
+}
+
+/* Header: white surface, secondary text, primary accents */
+.orca-header-wrapper {
+  --color-background: 255, 255, 255;
+  --color-foreground: 7, 7, 7;
+  --gradient-background: #ffffff;
+  --color-button: 68, 5, 24;
+  --color-button-text: 255, 255, 255;
+  --color-secondary-button: 255, 255, 255;
+  --color-secondary-button-text: 68, 5, 24;
+  --color-link: 68, 5, 24;
+  --color-badge-background: 96, 42, 58;
+  --color-badge-foreground: 255, 255, 255;
+  --orca-line: rgba(7, 7, 7, 0.1);
+  --orca-tint: rgba(68, 5, 24, 0.06);
+  background-color: #ffffff;
+  color: #070707;
+  border-bottom-color: rgba(7, 7, 7, 0.1);
+}
+
+.orca-header-wrapper .header__menu-item:hover,
+.orca-header-wrapper .header__menu-item[aria-current='page'],
+.orca-header-wrapper details[open] > .header__menu-item {
+  color: var(--orca-primary);
+}
+
+.orca-header .header__icon:hover,
+.orca-header .header__icon:focus-visible,
+.orca-header .header__icon[aria-expanded='true'] {
+  color: var(--orca-primary);
+}
+
+/* Footer: secondary surface, white text, primary accents */
+.orca-foot {
+  --color-background: 7, 7, 7;
+  --color-foreground: 255, 255, 255;
+  --gradient-background: #070707;
+  --color-button: 68, 5, 24;
+  --color-button-text: 255, 255, 255;
+  --color-secondary-button: 7, 7, 7;
+  --color-secondary-button-text: 255, 255, 255;
+  --color-link: 255, 255, 255;
+  --orca-foot-accent: var(--orca-primary);
+  background-color: #070707;
+  color: #ffffff;
+  border-top-color: rgba(255, 255, 255, 0.1);
+}
+
+.orca-foot .orca-foot__tagline,
+.orca-foot .orca-foot__link,
+.orca-foot .orca-foot__copy {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.orca-foot .orca-foot__heading,
+.orca-foot .orca-foot__wordmark {
+  color: #ffffff;
+}
+
+.orca-foot .orca-foot__link:hover,
+.orca-foot .orca-foot__link:focus-visible,
+.orca-foot .orca-foot__link.is-active {
+  color: #ffffff;
+}
+
+.orca-foot .orca-foot__social-link {
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+}
+
+.orca-foot .orca-foot__details {
+  border-top-color: rgba(255, 255, 255, 0.1);
+}
+
+.orca-foot a:not(.orca-foot__social-link):hover {
+  color: var(--orca-primary);
+}
+
+/* Add to cart buttons */
+.lm-main-button.button--primary,
+.product-form__submit.button--primary.lm-main-button {
+  --lm-button-box: 68, 5, 24;
+  background-color: var(--orca-primary) !important;
+  background: var(--orca-primary) !important;
+}
+
+.atc-button-container .button,
+.atc-button-container .product-form__submit {
+  background-color: var(--orca-primary) !important;
+  border-color: var(--orca-primary) !important;
+}
